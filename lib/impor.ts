@@ -1,4 +1,4 @@
-/* Membaca Excel/CSV penjualan di peramban. Berkas tidak pernah dikirim ke server. */
+/* Membaca Excel/CSV penjualan. Berkas pilihan pengguna dibaca di peramban dan tidak pernah dikirim ke server. */
 
 import {
   KATEGORI,

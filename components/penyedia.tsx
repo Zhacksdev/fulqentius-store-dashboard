@@ -11,6 +11,8 @@ export type Butir = "bulan" | "hari";
 
 type Dashboard = {
   data: DataOrder;
+  /** data yang tampil saat dashboard dibuka */
+  awal: DataOrder;
   filter: Filter;
   hasil: Hasil;
   ukuran: Ukuran;
@@ -21,6 +23,7 @@ type Dashboard = {
   setButir: (b: Butir) => void;
   aturUlang: () => void;
   muat: (files: File[]) => Promise<void>;
+  pakaiAwal: () => void;
   pakaiContoh: () => void;
 };
 
@@ -33,8 +36,9 @@ export function useDashboard() {
 }
 
 /** Menyimpan data dan filter di layout, jadi tetap berlaku saat berpindah halaman. */
-export function Penyedia({ children }: { children: ReactNode }) {
-  const [data, setData] = useState(dataContoh);
+export function Penyedia({ dariServer, children }: { dariServer: DataOrder | null; children: ReactNode }) {
+  const [awal] = useState(() => dariServer ?? dataContoh());
+  const [data, setData] = useState(awal);
   const [filter, setFilter] = useState(() => filterAwal(data));
   const [ukuran, setUkuran] = useState<Ukuran>("omzet");
   const [butir, setButir] = useState<Butir>("bulan");
@@ -50,6 +54,7 @@ export function Penyedia({ children }: { children: ReactNode }) {
     <Konteks.Provider
       value={{
         data,
+        awal,
         filter,
         hasil,
         ukuran,
@@ -70,6 +75,10 @@ export function Penyedia({ children }: { children: ReactNode }) {
           } catch (e) {
             setGalat(e instanceof Error ? e.message : "Berkas tidak dapat dibaca.");
           }
+        },
+        pakaiAwal: () => {
+          setGalat("");
+          pasang(awal);
         },
         pakaiContoh: () => {
           setGalat("");

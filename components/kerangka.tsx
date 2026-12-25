@@ -67,14 +67,14 @@ export function Kerangka({ children }: { children: ReactNode }) {
 }
 
 function KartuData({ kualitas }: { kualitas: boolean }) {
-  const { data, galat, muat, pakaiContoh } = useDashboard();
+  const { data, awal, galat, muat, pakaiAwal, pakaiContoh } = useDashboard();
   const berkas = useRef<HTMLInputElement>(null);
   return (
     <div className="data">
       <b>{data.asli ? "Data asli" : kualitas ? "Data laporan" : "Data simulasi"}</b>
       <p>
         {data.asli
-          ? `${data.nama}: ${data.raw} baris, ${data.kar.length} dikarantina. Berkas hanya dibaca di peramban ini.`
+          ? `${data.nama}: ${data.raw} baris, ${data.kar.length} dikarantina.${data === awal ? "" : " Berkas hanya dibaca di peramban ini."}`
           : kualitas
             ? "Skor diambil dari Tabel 12.4 laporan, bukan simulasi."
             : "Total omzet, jumlah transaksi, dan omzet November dari laporan. Rincian lainnya simulasi."}
@@ -83,10 +83,16 @@ function KartuData({ kualitas }: { kualitas: boolean }) {
         <button type="button" onClick={() => berkas.current?.click()}>
           Muat Excel/CSV asli
         </button>
-        {data.asli && (
-          <button type="button" onClick={pakaiContoh}>
-            Kembali ke data contoh
+        {data !== awal ? (
+          <button type="button" onClick={pakaiAwal}>
+            Kembali ke data awal
           </button>
+        ) : (
+          awal.asli && (
+            <button type="button" onClick={pakaiContoh}>
+              Lihat data simulasi
+            </button>
+          )
         )}
       </div>
       {galat && (

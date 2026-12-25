@@ -20,10 +20,14 @@ Buka http://localhost:3000. Untuk versi produksi, jalankan `npm run build` lalu 
 | `app/` | Lima halaman: `/`, `/produk`, `/pelanggan`, `/operasional`, `/kualitas` |
 | `components/` | Menu, filter, kartu, tabel, grafik, treemap |
 | `lib/` | Data simulasi, pembaca Excel/CSV, filter, dan perhitungan KPI |
-| `data/` | Hasil normalisasi riwayat order. Tidak ikut ke Git atau ke web karena Excel-nya memuat nomor pelanggan |
+| `data/` | Hasil normalisasi riwayat order. Tidak ikut ke Git karena Excel-nya memuat nomor pelanggan. Isi CSV v2 ikut tampil di web |
 | `versi-html/` | Versi HTML sebelumnya |
 
 ## Data
 
-Angka awal adalah data simulasi. Untuk data nyata, klik **Muat Excel/CSV asli** lalu pilih
-`data/riwayat-order-dashboard-v2.csv`. Berkas dibaca di peramban dan tidak dikirim ke server.
+Angka awal berasal dari `data/riwayat-order-dashboard-v2.csv`. Jika berkas itu tidak ada, dashboard
+memakai data simulasi. Pada versi produksi, CSV dibaca saat `npm run build`, jadi build ulang setelah
+CSV berubah.
+
+Untuk melihat data lain, klik **Muat Excel/CSV asli**. Berkas yang dipilih dibaca di peramban dan
+tidak dikirim ke server.

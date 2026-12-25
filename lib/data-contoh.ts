@@ -1,4 +1,4 @@
-/* Data simulasi yang dipakai sebelum berkas asli dimuat.
+/* Data simulasi, dipakai jika CSV di folder data/ tidak ada atau dipilih lewat tombol.
 
    Dari laporan: 377 transaksi, omzet 16.550.142, November 161 transaksi / 7.899.659,
    laba per transaksi Oktober 22.786 dan Desember 19.300 (30 transaksi),
