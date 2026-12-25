@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dashboard Kinerja Fulqentius Store</title>
+<meta name="claude:search" content="Dashboard business intelligence penjualan produk digital dengan lima halaman: ringkasan kinerja, produk dan kategori, pelanggan dan tier, operasional, serta kualitas data. Ada filter periode, kategori, dan tier, dan pembaca dapat memuat berkas Excel atau CSV penjualan sendiri. Tampilan terang dengan menu samping, kartu membulat, batang kapsul kuning, hijau, dan oranye, treemap, serta tabel kohort.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--side:light-dark(#fafaf8,#1b1b16);--bg:light-dark(#f0f2f2,#131310);--card:light-dark(#fff,#1f1f1a);--ink:light-dark(#17170f,#f3f2e9);--mut:light-dark(#66665a,#aba998);
+--line:light-dark(#e6e6e0,#33332b);--track:light-dark(#f2f2ec,#2b2b24);--hatch:light-dark(#dcdcd4,#45453a);--on:light-dark(#e6e9e0,#35352b);
+--olive:light-dark(#3a3000,#3a3206);--stroke:light-dark(#5a4d08,#e9dfa0);
+--y:light-dark(#f0e251,#d9ca3a);--g:light-dark(#8bd60a,#79bd0b);--o:light-dark(#ff7f22,#f0761f);--pale:light-dark(#f6f3cf,#3d3a1d);
+--okb:light-dark(#dcfbe6,#143a22);--okt:light-dark(#0b6a35,#7fe0a3);--nob:light-dark(#fde3df,#47201b);--not:light-dark(#b0241a,#ffab9f);--wab:light-dark(#fff0dc,#432d10);--wat:light-dark(#8f4a00,#ffc27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:26px 20px 20px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font-size:19px;font-weight:600;letter-spacing:-.02em;padding-left:14px}
+nav{display:grid;gap:6px}
+nav a{display:flex;align-items:center;gap:11px;min-height:46px;padding:0 14px;border-radius:23px;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a:hover{background:var(--track)}nav a[aria-current]{background:var(--on);font-weight:500}
+.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.data{margin-top:auto;background:var(--olive);color:#fff;border-radius:18px;padding:18px}
+.data b{font-size:17px;font-weight:500;display:block}.data p{font-size:13px;line-height:1.45;margin:4px 0 14px;color:#e9e4cb;overflow-wrap:anywhere}
+.data button{width:100%;background:#fff;color:#17170f;border:0;margin-top:6px}
+#err{display:block;color:#ffc4b8;font-size:13px;margin-top:8px}#err:empty{display:none}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+main{padding:22px 24px 36px;max-width:1320px;width:100%;margin:0 auto;container-type:inline-size}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:25px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.2}.src{font-size:13px;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.filters label{display:grid;gap:3px;font-size:13px;color:var(--mut)}.filters label>select,.filters label>input{color:var(--ink)}
+select,input[type=date],button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 15px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--stroke)}
+.row{display:grid;gap:16px;margin-bottom:16px}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dua{grid-column:span 2}
+.w53{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.w11{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card{background:var(--card);border-radius:22px;padding:20px 22px}
+.kpi span{display:block;color:var(--mut);font-size:14px}
+.kpi b{display:block;font-size:25px;line-height:1.35;font-weight:500;letter-spacing:-.02em}.kpi b.na{font-size:18px;line-height:1.85}
+.kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.big h2{display:flex;align-items:center;gap:10px}.big h2 i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 28%,var(--card))}
+.big{display:flex;flex-direction:column}.big .mini{margin-top:auto;padding-top:14px}.big .top{align-items:center;min-height:34px}.big b{display:block;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}.big small{display:block;color:var(--mut);font-size:13px;min-height:20px}
+.mini{display:flex;gap:8px;margin-top:14px}.mini div{flex:1;max-width:46px;text-align:center;font-size:13px;color:var(--mut)}
+.mini u{display:flex;align-items:end;height:66px;margin-bottom:4px}.mini u i{display:block;width:100%;border-radius:16px;min-height:5px;background:var(--c)}
+.mini .off i,.hatch{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,var(--track) 1px 5px)}
+h2{font-size:16px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;margin-bottom:14px}
+.sub{font-size:14px;color:var(--mut);margin:10px 0 2px}
+.segs{display:flex;flex-wrap:wrap;gap:8px}.seg{display:flex;background:var(--track);border-radius:20px;padding:3px}.seg button{min-height:34px;padding:0 13px;font-size:13px;background:none;border:0}.seg button[aria-pressed=true]{background:var(--olive);color:#fff}
+svg.g{display:block;width:100%;overflow:visible}svg.g text{font-size:13px;fill:var(--mut)}svg.g text.v{fill:var(--ink);font-weight:600}
+.slot .hv{opacity:0}.slot:hover .hv,.slot:focus .hv{opacity:1}.slot{outline:none}.slot:hover .bar,.slot:focus .bar{filter:brightness(.94)}
+.bars{display:grid;gap:14px}.bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:14px;border-radius:8px}
+.bars b{font-weight:500;font-variant-numeric:tabular-nums}
+.bars i{grid-column:1/-1;height:24px;display:block;background:var(--track);border-radius:12px}.bars i u{display:block;height:100%;border-radius:12px;min-width:4px;background:linear-gradient(90deg,color-mix(in oklab,var(--c) 25%,var(--track)),var(--c))}.bars i u.nol{min-width:0}
+.tree{position:relative;height:340px}.tree>div{position:absolute;padding:3px}.tree>div>div{background:var(--pale);color:var(--ink);height:100%;border-radius:14px;padding:11px 13px;overflow:hidden;font-size:14px;line-height:1.35}
+.tree>div:first-child>div{background:var(--y);color:#17170f}.tree b{display:block;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}
+th{font-weight:500;font-size:13px;color:var(--mut);white-space:nowrap}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.tall{max-height:372px;overflow:auto}.tall th{position:sticky;top:0;background:var(--card)}
+.koh{border-collapse:separate;border-spacing:3px}.koh td,.koh th{border:0;padding:8px 6px}td.h{text-align:center;border-radius:10px!important;font-variant-numeric:tabular-nums}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--mut);padding:6px 0}
+.st{display:inline-block;white-space:nowrap;border-radius:9px;padding:2px 10px;font-size:13px;font-weight:500;background:var(--track);color:var(--mut)}
+.kpi .st{display:inline-block;margin-top:2px}
+.st.ok{background:var(--okb);color:var(--okt)}.st.no{background:var(--nob);color:var(--not)}.st.wa{background:var(--wab);color:var(--wat)}
+.empty{color:var(--mut);padding:26px 0;max-width:60ch}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--olive);color:#fff;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-line;max-width:260px;display:none}
+footer{font-size:13px;color:var(--mut);max-width:95ch}
+@container(max-width:860px){.w53,.w11{grid-template-columns:minmax(0,1fr)}.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:760px){.big b{font-size:24px}.big.card{padding:16px}.mini{gap:4px}.mini div{font-size:0}}
+@container(max-width:600px){.row{gap:10px;margin-bottom:10px}.bigs{grid-template-columns:minmax(0,1fr)}.k3:not(.bigs){grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;border-radius:18px}.kpi b{font-size:20px}.kpi b.na{font-size:16px}.mini div{font-size:13px}.mini u{height:46px}.filters label{flex:1 1 44%}.filters select,.filters input{width:100%}.filters{flex:1 1 100%}}
+@media(max-width:1000px){.app{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px;gap:12px}nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none}.data{margin:0;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center}.data p{margin:2px 0 0}.data b,.data p,#err{grid-column:1}.data div{grid-column:2;grid-row:1/3}main{padding:18px 16px 30px}}
+@media(max-width:520px){.data{display:block}.data div{margin-top:10px}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.data div{display:none!important}.app,.data{display:block}aside{position:static;height:auto;border:0;padding:0 24px;gap:8px}.data{margin:0;background:none;color:#17170f;border:1px solid #bbb;padding:10px 14px}.data p{color:#444;margin:0}.filters button,.seg,details{display:none}body{background:#fff}.card{break-inside:avoid;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo">Fulqentius Store</div>
+<nav id="nav" aria-label="Halaman dashboard"></nav>
+<div class="data"><b id="jenis"></b><p id="info"></p><div><button type="button" id="muat">Muat Excel/CSV asli</button><button type="button" id="contoh" hidden>Kembali ke data contoh</button></div><span id="err" role="alert"></span>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></div>
+</aside>
+<main>
+<div class="bar"><div><h1 id="judul"></h1><span class="src" id="range"></span></div>
+<div class="filters" id="filter">
+<label>Periode<select id="fPer"></select></label>
+<label class="cus" hidden>Dari<input type="date" id="fA"></label>
+<label class="cus" hidden>Sampai<input type="date" id="fB"></label>
+<label>Kategori<select id="fKat"></select></label>
+<label>Tier<select id="fTier"></select></label>
+<button id="reset" type="button">Atur ulang</button>
+<button id="cetak" type="button" hidden>Cetak / PDF</button>
+</div></div>
+<div id="page"></div>
+<footer id="foot"></footer>
+</main>
+</div>
+<div id="tip" role="status"></div>
+<script>
+{
+/* ---------- utilitas ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=new Intl.NumberFormat('id-ID'),rp=n=>'Rp'+nf.format(Math.round(n));
+const dec=(n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=(n,d=1)=>dec(n*100,d)+'%';
+const short=n=>n>=1e6?dec(n/1e6,n%1e6?1:0)+' jt':n>=1e4?nf.format(Math.round(n/1e3))+' rb':nf.format(n);
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const bl=m=>BLN[+m.slice(5,7)-1]+' '+m.slice(0,4),tgl=d=>+d.slice(8)+' '+bl(d);
+const ms=d=>Date.parse(d+'T00:00:00Z'),add=(d,n)=>new Date(ms(d)+n*864e5).toISOString().slice(0,10),days=(a,b)=>Math.round((ms(b)-ms(a))/864e5)+1;
+const addM=(m,n)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1)).toISOString().slice(0,7),endM=m=>add(addM(m,1)+'-01',-1);
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),grp=(a,f)=>{const m=new Map;for(const x of a){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return m};
+const KAT={GAME:'Game',VOUCHER:'Voucher game',PULSA:'Pulsa reguler',DATA:'Paket data',TELP:'Telepon dan SMS',MASA_AKTIF:'Masa aktif',PLN:'Token PLN',EMONEY:'E-money',FOLLOWERS:'Followers',LAIN:'Belum terpetakan'};
+const TIER=['BRONZE','GOLD','RESELLER'],MARGIN={BRONZE:.015,GOLD:.01,RESELLER:.005};
+
+/* ---------- data contoh ----------
+   Dari laporan: 377 transaksi, omzet 16.550.142, November 161 transaksi / 7.899.659,
+   laba per transaksi Oktober 22.786 dan Desember 19.300 (30 transaksi), total laba 251.991 - 14.000 = 237.991.
+   Pembagian bulan lain dan seluruh rincian baris dibangkitkan secara simulasi. */
+const PROD=[['ML-WDP','Mobile Legends Weekly Diamond Pass','GAME',27900,20,46],['ML-5D','Mobile Legends 5 Diamond','GAME',1600,5,4],['ML-86D','Mobile Legends 86 Diamond','GAME',19900,9,14],['ML-172D','Mobile Legends 172 Diamond','GAME',39500,6,11],['ML-257D','Mobile Legends 257 Diamond','GAME',58800,4,12],['ML-706D','Mobile Legends 706 Diamond','GAME',156500,2,8],['FF-70D','Free Fire 70 Diamond','GAME',9200,6,4],['FF-140D','Free Fire 140 Diamond','GAME',18300,4,3],['VC-GP50','Voucher Google Play 50.000','VOUCHER',50600,3,2],['TSEL-P10','Pulsa Telkomsel 10.000','PULSA',10900,7,4],['TSEL-P25','Pulsa Telkomsel 25.000','PULSA',25500,5,3],['ISAT-P20','Pulsa Indosat 20.000','PULSA',20400,4,2],['TSEL-D5','Paket Data Telkomsel 5 GB','DATA',33500,5,3],['XL-D10','Paket Data XL 10 GB','DATA',48200,3,2],['TSEL-T100','Paket Telepon Telkomsel 100 Menit','TELP',15400,2,1],['TSEL-MA30','Masa Aktif Telkomsel 30 Hari','MASA_AKTIF',11200,2,1],['PLN-20','Token PLN 20.000','PLN',20700,5,3],['PLN-50','Token PLN 50.000','PLN',50800,5,3],['PLN-100','Token PLN 100.000','PLN',100900,3,2],['DANA-50','Top Up DANA 50.000','EMONEY',50900,5,3],['GOPAY-100','Top Up GoPay 100.000','EMONEY',101300,3,2],['IG-F500','Followers Instagram 500','FOLLOWERS',14500,2,1]];
+const GANGGUAN=[['TSEL-MA30','2024-12-18'],['XL-D10','2024-12-27'],['ISAT-P20','2024-12-30']];
+function contoh(){
+ let s=20241;const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const pick=(a,w)=>{let r=R()*sum(a,w);for(const x of a)if((r-=w(x))<0)return x;return a[a.length-1]};
+ const cust=[],reg=[['2024-03',6],['2024-05',8],['2024-07',8],['2024-08',5],['2024-09',4],['2024-10',3],['2024-11',11],['2024-12',2]];
+ for(const[m,n]of reg)for(let i=0;i<n;i++){const k=cust.length+1;cust.push({id:'PLG-'+String(k).padStart(5,'0'),wa:'628'+(11+Math.floor(R()*48))+'****'+String(Math.floor(R()*1e4)).padStart(4,'0'),daftar:m+'-'+String(1+Math.floor(R()*(m>'2024-06'?9:27))).padStart(2,'0'),tier:[4,11,19].includes(k)?'GOLD':k==8?'RESELLER':'BRONZE',w:.35+2.6*R()**3})}
+ const M=[['2024-07',52,2118650,30420],['2024-08',49,1947300,27960],['2024-09',46,1656433,23820],['2024-10',39,1585400,22786],['2024-11',161,7899659,113705],['2024-12',30,1342700,19300]],out=[];
+ const mk=(m,ev)=>{const last=+endM(m).slice(8),p=pick(PROD,x=>x[ev?5:4]);let d=ev&&R()<.62?9+Math.floor(R()*12):1+Math.floor(R()*last);const tg=m+'-'+String(d).padStart(2,'0');
+  const c=pick(cust.filter(c=>c.daftar<=tg),c=>c.w*(c.daftar.slice(0,7)==m?2.2:1));
+  return{tgl:tg,kode:p[0],item:p[1],kat:p[2],pel:c.id,wa:c.wa,daftar:c.daftar,tier:c.tier,jual:Math.round(p[3]*(.99+R()*.02)/50)*50,status:'SUKSES'}};
+ for(const[m,n,om,lb]of M){const ev=m=='2024-11',a=Array.from({length:n},()=>mk(m,ev));let t=sum(a,x=>x.jual);
+  for(let i=0;i<6000&&Math.abs(t-om)>400;i++){const j=Math.floor(R()*n),b=mk(m,ev),u=t-a[j].jual+b.jual;if(Math.abs(u-om)<Math.abs(t-om)){a[j]=b;t=u}}
+  let r=om-t;for(let i=0;r;i++){const q=Math.sign(r)*Math.min(Math.abs(r),Math.max(1,Math.ceil(Math.abs(r)/n)));a[i%n].jual+=q;r-=q}
+  const k=lb/sum(a,x=>x.jual*MARGIN[x.tier]);for(const x of a)x.laba=Math.round(x.jual*MARGIN[x.tier]*k);
+  let z=lb-sum(a,x=>x.laba);for(let i=0;z;i++){a[i%n].laba+=Math.sign(z);z-=Math.sign(z)}
+  const g={'2024-08':1,'2024-09':1,'2024-10':1,'2024-11':5,'2024-12':1}[m]||0;for(let i=0;i<g;i++)a.push({...mk(m,ev),laba:0,status:i%3==1?'GAGAL':'REFUND'});
+  out.push(...a)}
+ out.sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:0);const c={};
+ for(const x of out){const d=x.tgl.replace(/-/g,'');c[d]=(c[d]||0)+1;x.inv='TRX-'+d+'-'+String(c[d]).padStart(4,'0');x.modal=x.jual-x.laba}
+ return{rows:out,asli:false,has:{pel:1,tier:1,status:1,daftar:1},nama:'',kar:[],raw:out.length}}
+
+/* ---------- memuat Excel/CSV asli ---------- */
+const num=v=>typeof v=='number'?Math.round(v):(v=String(v??'').trim().replace(/[.,]\d{1,2}$/,'').replace(/[^\d-]/g,''),v&&v!='-'?+v:NaN);
+const NM={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,ags:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+function tanggal(v){if(v==null||v==='')return null;if(typeof v=='number')return v>2e4&&v<8e4?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):null;
+ v=String(v).trim();let y,m,d,x;if(x=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))[,y,m,d]=x;else if(x=v.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))[,d,m,y]=x;else if(x=v.match(/(\d{1,2})[\s-]+([a-z]{3})[a-z]*[\s,-]+(\d{2,4})/i)){d=x[1];m=NM[x[2].toLowerCase()];y=x[3]}
+ if(!m||+m>12||+d>31||+d<1)return null;if(String(y).length<4)y='20'+y;return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function kategori(n){const T=[[/follower|like|view|subscri/i,'FOLLOWERS'],[/token|pln|listrik/i,'PLN'],[/dana|gopay|go-pay|ovo|shopee ?pay|link ?aja|e-?money|e-?toll/i,'EMONEY'],[/masa aktif/i,'MASA_AKTIF'],[/voucher|google play|steam|garena shell|unipin/i,'VOUCHER'],[/telepon|telp|nelpon|sms|menit/i,'TELP'],[/\d ?gb|\d ?mb|paket data|kuota|internet/i,'DATA'],[/mobile ?legend|\bml\b|weekly|diamond|\bdm\b|free ?fire|\bff\b|pubg|genshin|valorant|roblox|robux|\buc\b|skin|starlight|honor|game/i,'GAME'],[/pulsa|telkomsel|tsel|indosat|isat|axis|\bxl\b|three|\btri\b|smartfren/i,'PULSA']];return(T.find(t=>t[0].test(n))||[,'LAIN'])[1]}
+const HD={inv:/invoice|no.?trx|trx.?id|ref.?id/,tgl:/tanggal|tgl|waktu|date/,modal:/pokok|modal|hpp|beli/,laba:/laba|profit|untung|margin/,jual:/harga|omzet|nominal/,item:/item|nama.?produk|produk|layanan/,kode:/kode.?produk|sku/,kat:/kategori/,pel:/id.?pelanggan|pelanggan|customer|nomor.?wa|no.?hp/,tier:/tier|member|role/,status:/status/,daftar:/daftar/};
+function petakan(h){const t=h.map(x=>String(x??'').toLowerCase()),used=new Set,m={};for(const k of['inv','daftar','tgl','modal','laba','jual','kode','item','kat','tier','pel','status']){const i=t.findIndex((x,i)=>!used.has(i)&&HD[k].test(x));if(i>=0){m[k]=i;used.add(i)}}return m}
+function csv(t){t=t.replace(/^\uFEFF/,'');const h=t.split('\n')[0],s=[';','\t',','].sort((a,b)=>h.split(b).length-h.split(a).length)[0],o=[];let r=[],c='',q=0;
+ for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"')t[i+1]=='"'?(c+='"',i++):q=0;else c+=x}else if(x=='"')q=1;else if(x==s){r.push(c);c=''}else if(x=='\n'){r.push(c.replace(/\r$/,''));o.push(r);r=[];c=''}else c+=x}
+ if(c||r.length){r.push(c);o.push(r)}return o}
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(Error('Pembaca Excel gagal dimuat. Periksa internet, atau simpan berkas sebagai CSV.'));document.head.append(s)});
+function samar(p){p=String(p).trim();const d=p.replace(/\D/g,'');return d.length>=9&&!/^PLG/i.test(p)?d.slice(0,5)+'****'+d.slice(-4):p}
+async function muat(files){const lembar=[];
+ for(const f of files){if(/\.csv$/i.test(f.name))lembar.push(csv(await f.text()));else{await lib();const w=XLSX.read(await f.arrayBuffer(),{type:'array'});for(const n of w.SheetNames)lembar.push(XLSX.utils.sheet_to_json(w.Sheets[n],{header:1,raw:true}))}}
+ const rows=[],kar=[],has={},seen=new Set;let raw=0;
+ for(const L of lembar){let m,b=-1;for(let i=0;i<Math.min(L.length,25);i++){m=petakan(Array.from(L[i]||[]));if(m.inv!=null&&m.jual!=null&&m.tgl!=null){b=i;break}}if(b<0)continue;
+  let last=null;for(const k of['pel','tier','status','daftar'])if(m[k]!=null)has[k]=1;
+  for(const r of L.slice(b+1)){const g=k=>m[k]==null?null:r[m[k]],inv=String(g('inv')??'').trim();if(!inv||/total|jumlah/i.test(inv))continue;raw++;
+   last=tanggal(g('tgl'))||last;const item=String(g('item')??g('kode')??'Tanpa nama').trim(),jual=num(g('jual')),md=num(g('modal')),lb=num(g('laba')),modal=isNaN(md)?jual-lb:md,laba=isNaN(lb)?jual-md:lb;
+   const st=String(g('status')??'').toUpperCase(),pel=g('pel'),ti=String(g('tier')??'').toUpperCase(),ka=String(g('kat')??'').toUpperCase().replace(/[ -]/g,'_');
+   const x={inv,tgl:last,item,kode:String(g('kode')??''),kat:KAT[ka]?ka:kategori(item),jual,modal,laba,pel:pel?samar(pel):null,daftar:tanggal(g('daftar')),tier:!ti?null:/RESELL/.test(ti)?'RESELLER':/GOLD/.test(ti)?'GOLD':'BRONZE',status:!st?'SUKSES':/REFUND/.test(st)?'REFUND':/GAGAL|FAIL|CANCEL/.test(st)?'GAGAL':/PEND/.test(st)?'PENDING':'SUKSES'};
+   const e=seen.has(inv)?'DQ-01':!last||!(jual>0)||!(modal>0)?'DQ-07':x.status=='SUKSES'&&laba!==jual-modal?'DQ-09':0;seen.add(inv);e?kar.push({...x,dq:e}):rows.push(x)}}
+ if(!rows.length)throw Error('Tidak ada baris transaksi yang terbaca. Judul kolom minimal: Tanggal, Invoice, Item, Harga, dan Harga Pokok atau Laba.');
+ rows.sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:0);return{rows,kar,has,raw,asli:true,nama:Array.from(files,f=>f.name).join(', ')}}
+
+/* ---------- keadaan dan filter ---------- */
+let D=contoh(),gran='bulan',ukur='o',F;
+const IC={ringkasan:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',produk:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',pelanggan:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5a3.4 3.4 0 010 6.4M18 15c2 .7 3 2.500 3 5"/>',operasional:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',kualitas:'<path d="M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',omzet:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.500"/>',laba:'<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>',trx:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'},ikon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const HAL=[['ringkasan','Ringkasan Kinerja'],['produk','Produk dan Kategori'],['pelanggan','Pelanggan dan Tier'],['operasional','Operasional'],['kualitas','Kualitas Data']];
+const hal=()=>HAL.some(h=>'#'+h[0]==location.hash)?location.hash.slice(1):'ringkasan';
+const batas=()=>[D.rows[0].tgl.slice(0,7)+'-01',endM(D.rows[D.rows.length-1].tgl.slice(0,7))];
+const bulan=(a,b)=>{const o=[];for(let m=a.slice(0,7);m<=b.slice(0,7)&&o.length<240;m=addM(m,1))o.push(m);return o};
+function isiFilter(){const[a,b]=batas(),ms=bulan(a,b),q=[...grp(ms,m=>m.slice(0,4)+'-'+Math.ceil(+m.slice(5)/3))];
+ $('fPer').innerHTML=`<option value="all">${esc(tgl(a)+' – '+tgl(b))}</option>`+q.map(([k,v])=>`<option value="${v[0]}|${v[v.length-1]}">Kuartal ${k.slice(5)} ${k.slice(0,4)}</option>`).join('')+ms.map(m=>`<option value="${m}|${m}">${bl(m)}</option>`).join('')+'<option value="cus">Rentang sendiri…</option>';
+ $('fKat').innerHTML='<option value="">Semua</option>'+Object.keys(KAT).filter(k=>D.rows.some(r=>r.kat==k)).map(k=>`<option value="${k}">${KAT[k]}</option>`).join('');
+ $('fTier').innerHTML='<option value="">Semua</option>'+(D.has.tier?TIER.map(t=>`<option>${t}</option>`).join(''):'');$('fTier').disabled=!D.has.tier;
+ $('fA').value=a;$('fB').value=b}
+function hitung(){const v=$('fPer').value,[a,b]=batas();let A=a,B=b;if(v=='cus'){A=$('fA').value||a;B=$('fB').value||b;if(A>B)[A,B]=[B,A]}else if(v!='all'){const p=v.split('|');A=p[0]+'-01';B=endM(p[1])}
+ const kat=$('fKat').value,tier=$('fTier').value,ok=r=>(!kat||r.kat==kat)&&(!tier||r.tier==tier),dim=D.rows.filter(ok);
+ let pa,pb;if(A.slice(8)=='01'&&B==endM(B.slice(0,7))){const n=bulan(A,B).length;pa=addM(A.slice(0,7),-n)+'-01';pb=add(A,-1)}else{pb=add(A,-1);pa=add(A,-days(A,B))}
+ const cut=(x,y)=>dim.filter(r=>r.tgl>=x&&r.tgl<=y),all=cut(A,B),prev=pa>=a?cut(pa,pb):null;
+ F={A,B,kat,tier,dim,all,s:all.filter(r=>r.status=='SUKSES'),prev:prev&&prev.filter(r=>r.status=='SUKSES'),pl:bl(pa)==bl(pb)?bl(pa):tgl(pa)+' – '+tgl(pb)}}
+
+/* ---------- komponen ---------- */
+const src=(m,lap)=>`<span class="src">${m}${D.asli?'':lap?' · angka laporan':' · simulasi'}</span>`;
+const kpi=(l,v,s,na)=>`<div class="card kpi"><span>${l}</span><b${na?' class="na"':''}>${v}</b><small>${s}</small></div>`;
+const kartu=(j,m,isi,lap,extra='')=>`<section class="card"><div class="top"><h2>${j}</h2>${extra||src(m,lap)}</div>${isi}</section>`;
+const kosong=t=>`<p class="empty">${t}</p>`;
+const tabel=(h,r,c='')=>`<table><thead><tr>${h.map((x,i)=>`<th${c[i]=='n'?' class="n"':''}>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map((y,i)=>`<td${c[i]=='n'?' class="n"':''}>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const lihat=(h,r,c)=>`<details><summary>Lihat sebagai tabel</summary><div class="scroll tall">${tabel(h,r,c)}</div></details>`;
+const bars=(a,f,c='g')=>{const mx=Math.max(1,...a.map(x=>x[1]));return`<div class="bars" style="--c:var(--${c})">`+a.map(x=>`<div tabindex="0" data-tip="${esc(x[0]+'\n'+(x[2]||f(x[1])))}"><span>${esc(x[0])}</span><b>${f(x[1])}</b><i><u${x[1]?'':' class="nol"'} style="width:${x[1]/mx*100}%"></u></i></div>`).join('')+'</div>'};
+/* kartu utama: batang berwarna = bulan dalam periode, batang berarsir = bulan di luar periode */
+const besar=(l,ik,c,f,val,now,old,alt)=>{const[a,b]=batas(),ms=bulan(a,b).slice(-12),g=grp(F.dim.filter(r=>r.status=='SUKSES'),r=>r.tgl.slice(0,7)),v=ms.map(m=>val(g.get(m)||[])),mx=Math.max(1,...v),d=old?(now-old)/old:0,nol=Math.abs(d)<5e-4;
+ return`<section class="card big" style="--c:var(--${c})"><div class="top"><h2><i>${ikon(ik)}</i>${l}</h2>${old&&!nol?st(d<0?'no':'ok',(d<0?'↘ ':'↗ ')+pct(Math.abs(d))):''}</div><b>${f(now)}</b><small>${old?`${F.pl}: ${f(old)}`:alt}</small><div class="mini">${ms.map((m,i)=>`<div tabindex="0" class="${m>=F.A.slice(0,7)&&m<=F.B.slice(0,7)?'':'off'}" data-tip="${esc(bl(m)+'\n'+l+' '+f(v[i]))}"><u><i style="height:${v[i]/mx*100}%"></i></u>${BLN[+m.slice(5)-1]}</div>`).join('')}</div></section>`};
+const jobs=[];
+/* grafik garis atau kolom; satu ukuran per grafik supaya tidak ada sumbu ganda */
+function grafik(o){const id='g'+jobs.length;jobs.push([id,o]);return`<svg class="g" id="${id}" height="${o.h||170}" role="img" aria-label="${esc(o.label)}"></svg>`}
+function gambar(id,o){const el=$(id);if(!el)return;const W=el.clientWidth,H=o.h||170,L=58,Rr=14,T=24,Bt=28,n=o.d.length,pw=W-L-Rr,ph=H-T-Bt;if(pw<40)return;
+ let mx=Math.max(o.ref||0,...o.d.map(x=>x.v),1),st=10**Math.floor(Math.log10(mx/3)),q=[1,2,2.5,5,10].find(k=>mx/(st*k)<=3.6)*st;if(q<1)q=1;const top=Math.ceil(mx/q)*q,y=v=>T+ph-v/top*ph,sw=pw/n,x=i=>L+sw*(i+.5);let s='';
+ if(o.pil)s+=`<defs><pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--track)"/><rect width="1" height="5" fill="var(--hatch)"/></pattern></defs>`;
+ for(let v=0;v<=top+1e-6;v+=q)s+=(o.pil?'':`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`)+`<text x="${L-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+ const ev=Math.max(1,Math.ceil(n/(pw/62)));o.d.forEach((d,i)=>{if(i%ev==0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d.l}</text>`});
+ const pw2=Math.min(48,sw*.66),pts=o.d.map((d,i)=>x(i)+','+y(d.v)).join(' ');
+ if(o.pil)o.d.forEach((d,i)=>{const a=x(i)-pw2/2;s+=`<clipPath id="${id}c${i}"><rect x="${a}" y="${T}" width="${pw2}" height="${ph}" rx="${pw2/2}"/></clipPath><rect x="${a}" y="${T}" width="${pw2}" height="${ph}" rx="${pw2/2}" fill="url(#${id}h)"/>${d.v?`<rect clip-path="url(#${id}c${i})" x="${a}" y="${y(d.v)}" width="${pw2}" height="${y(0)-y(d.v)}" fill="var(--${o.c})"/>`:''}`});
+ if(!o.kolom&&!o.pil)s+=`<polygon fill="var(--${o.c})" opacity=".45" points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}"/>`;
+ if(!o.kolom)s+=`<polyline fill="none" stroke="var(--stroke)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
+ if(o.ref)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L+6}" y="${y(o.ref)-6}">${o.refl}</text>`;
+ const pk=o.d.reduce((a,d,i)=>d.v>o.d[a].v?i:a,0);
+ o.d.forEach((d,i)=>{const bw=Math.min(24,Math.max(2,sw-2)),h=y(0)-y(d.v),r=Math.min(4,h,bw/2),bx=x(i)-bw/2;
+  s+=`<g class="slot"${n<=31?' tabindex="0"':''} data-tip="${esc(d.t)}"><rect x="${L+sw*i}" y="${T}" width="${sw}" height="${ph}" fill="transparent"/>`+(o.kolom?(h>0?`<path class="bar" fill="var(--${o.c})" d="M${bx},${y(0)}v${-(h-r)}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}v${h-r}z"/>`:''):`<line class="hv" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+ph}" stroke="var(--stroke)" stroke-opacity=".5"/><circle class="${n>12?'hv':''}" cx="${x(i)}" cy="${y(d.v)}" r="5" fill="var(--card)" stroke="var(--stroke)" stroke-width="3"/>`)+'</g>'});
+ if(o.d[pk].v>0){const e=x(pk)>W-70?'end':x(pk)<L+50?'start':'middle';s+=`<text class="v" x="${x(pk)}" y="${y(o.d[pk].v)-12}" text-anchor="${e}">${short(o.d[pk].v)}</text>`}
+ el.innerHTML=s}
+function pohon(items,W,H){const tot=sum(items,i=>i.v),o=[];let a=items.map(i=>({...i,a:i.v/tot*W*H})),x=0,y=0,w=W,h=H;
+ while(a.length){const k=Math.min(w,h),bad=r=>{const s=sum(r,i=>i.a);return Math.max(...r.map(i=>Math.max(k*k*i.a/s/s,s*s/(k*k*i.a))))};let r=[a[0]],n=1;while(n<a.length&&bad([...r,a[n]])<=bad(r))r.push(a[n++]);
+  const s=sum(r,i=>i.a),t=s/k;let p=0;for(const i of r){const l=i.a/t;o.push(w>=h?{...i,x,y:y+p,w:t,h:l}:{...i,x:x+p,y,w:l,h:t});p+=l}w>=h?(x+=t,w-=t):(y+=t,h-=t);a=a.slice(n)}return o}
+const st=(k,t)=>`<span class="st ${k}">${t}</span>`;
+
+/* ---------- halaman ---------- */
+const repeat=()=>{const a=add(F.B,-29),g=grp(F.dim.filter(r=>r.status=='SUKSES'&&r.pel&&r.tgl>=a&&r.tgl<=F.B),r=>r.pel),n=[...g.values()].filter(x=>x.length>1).length;return{aktif:g.size,ulang:n,rate:g.size?n/g.size:0}};
+const gagal=()=>F.all.filter(r=>r.status=='GAGAL'||r.status=='REFUND');
+const P={
+ringkasan(){const s=F.s,om=sum(s,r=>r.jual),lb=sum(s,r=>r.laba),n=s.length,nb=bulan(F.A,F.B).length,p=F.prev,po=p&&sum(p,r=>r.jual),pl=p&&sum(p,r=>r.laba),penuh=!D.asli&&!F.kat&&!F.tier&&nb==6&&days(F.A,F.B)==184;
+ const avg=(v,f)=>nb>1?'Rata-rata '+f(v/nb)+'/bulan':'Tidak ada periode pembanding';
+ const H=gran=='hari',det=H?Array.from({length:days(F.A,F.B)},(_,i)=>add(F.A,i)):bulan(F.A,F.B),g=grp(s,r=>H?r.tgl:r.tgl.slice(0,7));
+ const d=det.map(k=>{const a=g.get(k)||[];return{k,o:sum(a,r=>r.jual),b:sum(a,r=>r.laba),n:a.length}}),nm=k=>H?tgl(k):bl(k),mk=f=>d.map(x=>({l:H?+x.k.slice(8)+' '+BLN[+x.k.slice(5,7)-1]:BLN[+x.k.slice(5,7)-1],v:x[f],t:`${nm(x.k)}\nOmzet ${rp(x.o)}\nLaba ${rp(x.b)}\n${x.n} transaksi`})),all=!H&&!F.kat&&!F.tier;
+ const top=[...grp(s,r=>r.item)].map(([k,a])=>[k,a.length,`${a.length} transaksi\nOmzet ${rp(sum(a,r=>r.jual))}`]).sort((a,b)=>b[1]-a[1]).slice(0,5),ro=repeat(),ga=gagal();
+ const U=ukur=='o'?{f:'o',c:'y',n:'omzet',ref:3e6,l:'Target 3 jt/bulan'}:{f:'b',c:'g',n:'laba kotor',ref:45e3,l:'Target 45 rb/bulan'},seg=(k,a,v)=>`<div class="seg">${a.map(([x,t])=>`<button type="button" data-${k}="${x}" aria-pressed="${x==v}">${t}</button>`).join('')}</div>`;
+ return`<div class="row k3 bigs">${besar('Omzet','omzet','y',rp,a=>sum(a,r=>r.jual),om,po,avg(om,rp))}${besar('Laba kotor','laba','g',rp,a=>sum(a,r=>r.laba),lb,pl,penuh?'Laporan Excel: Rp251.991, lebih Rp14.000':avg(lb,rp))}${besar('Jumlah transaksi','trx','o',nf.format,a=>a.length,n,p&&p.length,avg(n,v=>dec(v)))}</div>
+ <div class="row w53">${kartu('Tren '+U.n,'',`${grafik({d:mk(U.f),c:U.c,pil:!H,h:290,label:'Tren '+U.n,ref:all?U.ref:0,refl:U.l})}${lihat(['Periode','Omzet','Laba','Transaksi'],d.map(x=>[nm(x.k),rp(x.o),rp(x.b),x.n]),'-nnn')}<span class="src">mart_kpi_bulanan${D.asli?'':' · total, omzet November, serta laba Oktober dan Desember dari laporan; sisanya simulasi'}</span>`,0,`<div class="segs">${seg('u',[['o','Omzet'],['b','Laba']],ukur)}${seg('g',[['bulan','Bulanan'],['hari','Harian']],gran)}</div>`)}
+ ${kartu('5 produk terlaris','mart_produk_terlaris',top.length?'<p class="sub" style="margin:-8px 0 14px">Jumlah transaksi</p>'+bars(top,nf.format,'o'):kosong('Tidak ada transaksi pada filter ini.'))}</div>
+ <div class="row k3">${kpi('AOV',n?rp(om/n):'–',p&&p.length&&n?`${F.pl}: ${rp(po/p.length)}`:'Omzet ÷ transaksi')}${kpi('Margin laba kotor',om?pct(lb/om,2):'–',po?`${F.pl}: ${pct(pl/po,2)}`:'Laba ÷ omzet')}${D.has.pel?kpi('Repeat order rate',pct(ro.rate),`${ro.ulang} dari ${ro.aktif} pelanggan aktif · target ≥ 50%`):kpi('Repeat order rate','Belum terukur','Data tidak memuat id_pelanggan',1)}${D.has.status?kpi('Tingkat transaksi gagal',F.all.length?pct(ga.length/F.all.length):'–',`${ga.length} dari ${F.all.length} transaksi · target ≤ 2%`):kpi('Tingkat transaksi gagal','Belum terukur','Data tidak memuat status',1)}${D.asli?kpi('Baris terbaca',nf.format(D.raw),'Dari berkas yang dimuat'):kpi('Akurasi laporan bulanan','4 dari 6 bulan','Okt dan Des tidak cocok · target 100%')}${D.asli?kpi('Baris karantina kualitas',D.kar.length,'Tidak dihitung dalam KPI'):kpi('Baris karantina kualitas','Belum berjalan','Laporan asli memuat 2 invoice ganda',1)}</div>`},
+produk(){const s=F.s;if(!s.length)return kosong('Tidak ada transaksi pada filter ini.');const om=sum(s,r=>r.jual),k=[...grp(s,r=>r.kat)].map(([n,a])=>({n,v:sum(a,r=>r.jual),b:sum(a,r=>r.laba),c:a.length})).sort((a,b)=>b.v-a.v),hr=[...grp(s,r=>r.tgl)].map(([t,a])=>[t,sum(a,r=>r.modal)]).sort((a,b)=>b[1]-a[1]),md=sum(s,r=>r.modal);
+ const pr=[...grp(s,r=>r.item)].map(([n,a])=>({n,k:a[0].kat,c:a.length,o:sum(a,r=>r.jual),b:sum(a,r=>r.laba)})).sort((a,b)=>b.o-a.o),W=Math.max(260,$('page').clientWidth*($('page').clientWidth>860?.5:1)-52),H=340;
+ return`<div class="row k4">${kpi('Kategori teratas',KAT[k[0].n],pct(k[0].v/om)+' dari omzet')}${kpi('Produk terjual',pr.length,'Jenis produk pada periode ini')}${kpi('Kebutuhan saldo Digiflazz',rp(md/days(F.A,F.B)*7),'Rata-rata harga modal per 7 hari')}${kpi('Puncak kebutuhan harian',rp(hr[0][1]),tgl(hr[0][0]))}</div>
+ <div class="row w11">${kartu('Omzet per kategori','mart_produk_terlaris',`<div class="tree">${pohon(k,W,H).map(t=>`<div tabindex="0" data-tip="${esc(`${KAT[t.n]}\nOmzet ${rp(t.v)} (${pct(t.v/om)})\nLaba ${rp(t.b)}\nMargin ${pct(t.b/t.v,2)}\n${t.c} transaksi`)}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%"><div${t.w<96||t.h<62?' style="font-size:0;padding:0;border-radius:7px"':''}><b>${KAT[t.n]}</b>${pct(t.v/om)}</div></div>`).join('')}</div>${lihat(['Kategori','Omzet','Laba','Margin'],k.map(x=>[KAT[x.n],rp(x.v),rp(x.b),pct(x.b/x.v,2)]),'-nnn')}`)}
+ ${kartu('Margin per produk','mart_produk_terlaris',`<div class="scroll tall" tabindex="0" aria-label="Tabel margin per produk">${tabel(['Produk','Trx','Omzet','Laba','Margin'],pr.map(x=>[esc(x.n),x.c,rp(x.o),rp(x.b),pct(x.b/x.o,2)]),'-nnnn')}</div>`)}</div>`},
+pelanggan(){if(!D.has.pel)return kosong('Halaman ini belum bisa dihitung karena data yang dimuat tidak memiliki kolom id_pelanggan. Tambahkan kolom ID Pelanggan dan Tier, lalu muat ulang.');
+ const s=F.s.filter(r=>r.pel),ro=repeat(),g=[...grp(s,r=>r.pel)],om=sum(s,r=>r.jual),mg=Object.fromEntries(TIER.map(t=>[t,s.filter(r=>r.tier==t)]));
+ const kh=grp(F.dim.filter(r=>r.status=='SUKSES'&&r.daftar&&r.tgl<=F.B),r=>r.daftar.slice(0,7)),mm=[...kh.keys()].sort(),mulai=batas()[0].slice(0,7),n0=bulan(mulai,F.B).length;
+ const sel=(m,i)=>{const t=addM(m,i);if(t<mulai||t>F.B.slice(0,7))return'<td class="h">–</td>';const a=kh.get(m),u=new Set(a.map(r=>r.pel)).size,q=new Set(a.filter(r=>r.tgl.slice(0,7)==t).map(r=>r.pel)).size/u;return`<td class="h" tabindex="0" data-tip="Daftar ${bl(m)}\n${pct(q,0)} bertransaksi di ${bl(t)}" style="background:color-mix(in oklab,var(--y) ${Math.round(q*85)}%,var(--track));${q>.6?'color:#17170f':''}">${pct(q,0)}</td>`};
+ const kb=mm.filter(m=>m>=mulai);
+ return`<div class="row k4">${kpi('Pelanggan aktif',ro.aktif,'Bertransaksi dalam 30 hari s.d. '+tgl(F.B))}${kpi('Repeat order rate',pct(ro.rate),`${ro.ulang} pelanggan ≥ 2 transaksi · target ≥ 50%`)}${kpi('Pelanggan bertransaksi',g.length,'Sepanjang periode')}${kpi('Omzet per pelanggan',g.length?rp(om/g.length):'–','Rata-rata sepanjang periode')}</div>
+ <div class="row w11">${kartu('Omzet per tier','mart_repeat_order',D.has.tier?bars(TIER.map(t=>[t,sum(mg[t],r=>r.jual),`Omzet ${rp(sum(mg[t],r=>r.jual))}\nLaba ${rp(sum(mg[t],r=>r.laba))}\n${mg[t].length} transaksi`]),rp,'y')+'<div style="height:16px"></div><div class="scroll">'+tabel(['Tier','Pelanggan','Trx','Laba','Margin','Acuan'],TIER.map(t=>{const a=mg[t],o=sum(a,r=>r.jual),b=sum(a,r=>r.laba);return[t,new Set(a.map(r=>r.pel)).size,a.length,rp(b),o?pct(b/o,2):'–',pct(MARGIN[t])]}),'-nnnnn')+'</div>':kosong('Data yang dimuat tidak memiliki kolom tier.'))}
+ ${kartu('Kohort bulan daftar','mart_repeat_order',kb.length?`<p class="sub" style="margin:0 0 8px">Persentase pelanggan yang bertransaksi pada bulan ke-n sejak mendaftar</p><div class="scroll"><table class="koh"><thead><tr><th>Daftar</th><th class="n">Plg</th>${Array.from({length:n0},(_,i)=>`<th style="text-align:center">B+${i}</th>`).join('')}</tr></thead><tbody>${kb.map(m=>`<tr><td style="white-space:nowrap">${bl(m)}</td><td class="n">${new Set(kh.get(m).map(r=>r.pel)).size}</td>${Array.from({length:n0},(_,i)=>sel(m,i)).join('')}</tr>`).join('')}</tbody></table></div>`:kosong('Kohort membutuhkan kolom tanggal daftar.'))}</div>
+ ${kartu('Pelanggan dengan omzet tertinggi','mart_repeat_order · nomor tersamar',`<div class="scroll">${tabel(['ID pelanggan','Nomor WA','Tier','Transaksi','Omzet','Transaksi terakhir'],g.map(([k,a])=>[esc(k),esc(a[0].wa||'–'),a[0].tier||'–',a.length,sum(a,r=>r.jual),tgl(a[a.length-1].tgl)]).sort((a,b)=>b[4]-a[4]).slice(0,8).map(x=>(x[4]=rp(x[4]),x)),'---nnn')}</div>`)}`},
+operasional(){const ga=gagal(),rf=F.all.filter(r=>r.status=='REFUND'),H=days(F.A,F.B)<=62,det=H?Array.from({length:days(F.A,F.B)},(_,i)=>add(F.A,i)):bulan(F.A,F.B),g=grp(rf,r=>H?r.tgl:r.tgl.slice(0,7)),d=det.map(k=>({k,v:sum(g.get(k)||[],r=>r.jual),n:(g.get(k)||[]).length})),nm=k=>H?tgl(k):bl(k),kt=[...grp(ga,r=>r.kat)].map(([k,a])=>[KAT[k],a.length]).sort((a,b)=>b[1]-a[1]);
+ const gg=GANGGUAN.map(([k,t])=>[PROD.find(p=>p[0]==k),t]).filter(x=>!F.kat||x[0][2]==F.kat);
+ return(D.has.status?`<div class="row k4">${kpi('Tingkat transaksi gagal',F.all.length?pct(ga.length/F.all.length):'–',!F.all.length?'Tidak ada transaksi':ga.length/F.all.length>.02?st('no','Di atas target ≤ 2%'):st('ok','Memenuhi target ≤ 2%'))}${kpi('Transaksi gagal',ga.length-rf.length,'Status GAGAL')}${kpi('Transaksi refund',rf.length,'Status REFUND')}${kpi('Nilai refund',rp(sum(rf,r=>r.jual)),'Dikembalikan ke saldo member')}</div>
+ <div class="row w53">${kartu('Nilai refund per '+(H?'hari':'bulan'),'mart_operasional',grafik({d:d.map(x=>({l:H?+x.k.slice(8)+' '+BLN[+x.k.slice(5,7)-1]:BLN[+x.k.slice(5,7)-1],v:x.v,t:`${nm(x.k)}\nRefund ${rp(x.v)}\n${x.n} transaksi`})),c:'o',kolom:H,pil:!H,h:260,label:'Nilai refund'})+(H?'':'<p class="sub">Pilih satu bulan pada filter periode untuk melihat nilai per hari.</p>')+lihat(['Periode','Refund','Transaksi'],d.filter(x=>x.n).map(x=>[nm(x.k),rp(x.v),x.n]),'-nn'))}
+ ${kartu('Gagal dan refund per kategori','mart_operasional',kt.length?bars(kt,nf.format,'o'):kosong('Tidak ada transaksi gagal pada filter ini.'))}</div>`:kosong('Tingkat gagal dan refund belum bisa dihitung karena data yang dimuat tidak memiliki kolom status.'))+
+ (D.asli?'':`<div class="row w53">${kartu('Daftar produk gangguan','mart_operasional',gg.length?'<div class="scroll">'+tabel(['Kode','Produk','Kategori','Gangguan sejak','Status'],gg.map(([p,t])=>[`<span style="white-space:nowrap">${p[0]}</span>`,p[1],KAT[p[2]],tgl(t),st('wa','Nonaktif sementara')]))+'</div>':kosong('Tidak ada produk gangguan pada kategori ini.'))}<div>${kpi('Produk gangguan di Digiflazz','550','Dari katalog Digiflazz pada BAB I. Belum disinkronkan otomatis ke menu bot.')}</div></div>`)},
+kualitas(){const n=D.raw,k=q=>D.kar.filter(x=>x.dq==q).length,sc=(x)=>pct(x,2),tot=D.rows.length+D.kar.length,no=f=>[...D.rows,...D.kar].filter(f).length;
+ let r;if(!D.asli)r=[['DQ-01','Uniqueness','Tidak ada nomor invoice yang sama','99,47%','100%','no','2 invoice tercatat dua kali'],['DQ-02','Uniqueness','Satu nomor WhatsApp satu id_pelanggan','–','100%','','Diukur setelah MDM'],['DQ-03','Completeness','id_pelanggan, kode_produk, kode_status terisi','0%','100%','no','Laporan tidak punya kolom pelanggan'],['DQ-05','Validity','Format invoice dan tanggal seragam','–','100%','no','Format berubah antarbulan'],['DQ-07','Validity','Nominal bilangan bulat lebih dari 0','0%','100%','no','amount_received bertipe teks'],['DQ-11','Consistency','Total laporan sama dengan jumlah transaksi','66,7%','100%','no','Oktober dan Desember tidak cocok'],['DQ-14','Validity','Kode produk terdaftar di master','0%','100%','no','102 penulisan nama produk'],['DQ-15','Timeliness','Data kemarin tersedia sebelum 06.00 WIB','–','H+1','no','Hingga sekitar 30 hari'],['DQ-16','Timeliness','Harga dan status diperbarui 24 jam','–','100%','','550 produk gangguan belum sinkron']];
+ else{const b=(q,d,a,s,t)=>[q,d,a,sc(s),'100%',s>=1?'ok':'no',t],c=x=>1-x/Math.max(1,tot),np=no(x=>!x.pel),nk=no(x=>!x.kode);r=[b('DQ-01','Uniqueness','Tidak ada nomor invoice yang sama',c(k('DQ-01')),k('DQ-01')+' baris ganda'),b('DQ-03','Completeness','id_pelanggan terisi',c(np),np+' baris kosong'),b('DQ-07','Validity','Tanggal dan nominal valid',c(k('DQ-07')),k('DQ-07')+' baris'),b('DQ-09','Accuracy','laba = harga_jual − harga_modal',c(k('DQ-09')),k('DQ-09')+' baris selisih'),b('DQ-14','Validity','Kode produk terisi',c(nk),nk+' baris tanpa kode')]}
+ const dm=['Completeness','Uniqueness','Validity','Accuracy','Consistency','Timeliness'],id={Completeness:'Kelengkapan',Uniqueness:'Keunikan',Validity:'Validitas',Accuracy:'Akurasi',Consistency:'Konsistensi',Timeliness:'Ketepatan waktu'};
+ return`<div class="row k4">${dm.map(d=>{const a=r.filter(x=>x[1]==d&&x[3]!='–'),m=a.length&&a.reduce((p,x)=>parseFloat(x[3].replace(',','.'))<parseFloat(p[3].replace(',','.'))?x:p);return m?kpi(id[d],m[3],'Terendah: '+m[0]):kpi(id[d],'Belum terukur',{Accuracy:'Perlu harga modal dan mutasi saldo',Timeliness:'Perlu jadwal ELT berjalan',Consistency:'Perlu total laporan pembanding'}[d]||'Belum ada data',1)}).join('')}${kpi('Baris karantina',D.asli?D.kar.length:'Belum berjalan',D.asli?`Dari ${n} baris, tidak dihitung dalam KPI`:'Terisi setelah ELT memeriksa DQ-01 s.d. DQ-16',!D.asli).replace('card kpi','card kpi dua')}</div>
+ <div class="row">${kartu('Skor per aturan kualitas',D.asli?'mart_kualitas_data':'Tabel 12.4',`<div class="scroll">${tabel(['Aturan','Isi aturan','Skor','Target','Status','Temuan'],r.map(x=>[`<span style="white-space:nowrap">${x[0]}</span>`,x[2],x[3],x[4],st(x[5],x[5]=='ok'?'Memenuhi':x[5]=='no'?'Belum memenuhi':'Belum terukur'),x[6]]),'--nn--')}</div>`,1)}${D.kar.length?kartu('Isi karantina','karantina_kualitas',`<div class="scroll tall">${tabel(['Invoice','Aturan','Tanggal'],D.kar.map(x=>[esc(x.inv),x.dq,x.tgl?tgl(x.tgl):'–']))}</div>`):''}</div>`}};
+
+/* ---------- gambar ulang ---------- */
+function render(){hitung();const h=hal();jobs.length=0;$('nav').innerHTML=HAL.map(([k,t])=>`<a href="#${k}"${k==h?' aria-current="page"':''}>${ikon(k)}${t}</a>`).join('');
+ document.querySelectorAll('.cus').forEach(e=>e.hidden=$('fPer').value!='cus');$('page').innerHTML=P[h]();jobs.forEach(j=>gambar(...j));
+ $('filter').hidden=$('foot').hidden=h=='kualitas';$('judul').textContent=HAL.find(x=>x[0]==h)[1];$('jenis').textContent=D.asli?'Data asli':h=='kualitas'?'Data laporan':'Data simulasi';
+ $('range').textContent=h=='kualitas'?'Skor dihitung dari seluruh data':`${tgl(F.A)} – ${tgl(F.B)} · ${F.s.length} transaksi sukses`;
+ $('info').textContent=D.asli?`${D.nama}: ${D.raw} baris, ${D.kar.length} dikarantina. Berkas hanya dibaca di peramban ini.`:h=='kualitas'?'Skor diambil dari Tabel 12.4 laporan, bukan simulasi.':'Total omzet, jumlah transaksi, dan omzet November dari laporan. Rincian lainnya simulasi.';
+ $('contoh').hidden=!D.asli;
+ $('foot').textContent='Omzet, laba, dan transaksi hanya menghitung status SUKSES. Pelanggan aktif dan repeat order memakai jendela 30 hari sampai akhir periode.'+(D.asli?'':' Laba dihitung per transaksi, sehingga lebih rendah Rp14.000 dari total laporan Excel (selisih Oktober Rp10.000 dan Desember Rp4.000).')}
+function pasang(d){D=d;isiFilter();render()}
+for(const i of['fPer','fA','fB','fKat','fTier'])$(i).addEventListener('change',render);
+$('reset').onclick=()=>{isiFilter();gran='bulan';ukur='o';render()};
+$('page').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){const u=b.dataset.u;u?ukur=u:gran=b.dataset.g;render();document.querySelector(u?`[data-u=${u}]`:`[data-g=${gran}]`).focus()}});
+$('muat').onclick=()=>$('file').click();$('contoh').onclick=()=>pasang(contoh());
+$('file').onchange=async e=>{$('err').textContent='';try{pasang(await muat(e.target.files))}catch(x){$('err').textContent=x.message}e.target.value=''};
+if(window.top===window){$('cetak').hidden=false;$('cetak').onclick=()=>print()}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const tip=$('tip'),show=(t,x,y)=>{tip.textContent=t;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+14))+'px';tip.style.top=(y-r.height-12<8?y+16:y-r.height-12)+'px'},hide=()=>tip.style.display='none';
+addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?show(t.dataset.tip,e.clientX,e.clientY):hide()});
+addEventListener('focusin',e=>{const t=e.target.closest?.('[data-tip]');if(t&&t.matches(':focus-visible')){const r=t.getBoundingClientRect();show(t.dataset.tip,r.left+r.width/2,r.top)}else hide()});
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('page').clientWidth;if(w!=lw){lw=w;if(hal()=='produk')render();else jobs.forEach(j=>gambar(...j))}});
+isiFilter();render();ro.observe($('page'));
+}
+</script>
+</body>
+</html>
