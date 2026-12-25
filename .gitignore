@@ -6,4 +6,6 @@ next-env.d.ts
 .env*
 
 # memuat nomor WhatsApp dan nomor tujuan pelanggan
-data
+data/*
+# tanpa nomor pelanggan, dibaca saat build sebagai data awal
+!data/riwayat-order-dashboard-v2.csv

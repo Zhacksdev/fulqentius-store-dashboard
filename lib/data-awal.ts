@@ -7,7 +7,7 @@ import type { DataOrder } from "./tipe";
 
 const NAMA = "riwayat-order-dashboard-v2.csv";
 
-/** null jika berkas tidak ada, misalnya pada hasil clone, karena `data/` tidak ikut ke Git. */
+/** null jika berkas tidak ada. */
 export async function dataAwal(): Promise<DataOrder | null> {
   let teks: string;
   try {
